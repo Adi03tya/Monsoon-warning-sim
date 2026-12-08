@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Monsoon Shield - Simulated Warning System</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f5f7fa;color:#1a1a1a;line-height:1.4}
+header{background:#455a64;color:#fff;padding:16px 20px}header h1{margin:0;font-size:1.4rem}header p{margin:4px 0 0;font-size:.9rem;opacity:.9}
+main{max-width:880px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:8px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.banner{background:#6a1b9a;color:#fff;padding:10px 14px;border-radius:6px;font-weight:bold;margin-bottom:16px}
+.note{font-size:.85rem;background:#fff8e1;border-left:4px solid #f0b400;padding:8px 12px;border-radius:4px}
+label{display:block;margin:8px 0 2px;font-size:.9rem}input{width:100%;padding:7px;border:1px solid #bbb;border-radius:6px;box-sizing:border-box}
+button{background:#455a64;color:#fff;border:0;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:.95rem;margin-right:6px}
+.alert{border-left:5px solid #999;padding:8px 12px;margin:8px 0;background:#fafafa;border-radius:4px}
+.watch{border-color:#f9a825}.warning{border-color:#ef6c00}.danger{border-color:#b71c1c}
+</style>
+</head>
+<body>
+<header>
+<h1>Simulated Warning System</h1>
+<p>Project Monsoon Shield - see how alert levels would trigger</p>
+</header>
+<main>
+<div class="banner">SIMULATION ONLY - no real alerts are sent to anyone.</div>
+
+<div class="card note">Water levels and thresholds below are sample numbers. The messages are examples for a training exercise. Real warnings come only from official agencies.</div>
+
+<div class="card">
+<label for="levels">Sample water levels, one per hour (cm, separated by commas)</label>
+<input id="levels" value="180, 210, 260, 310, 350, 420, 470, 430, 380, 300">
+<p><label for="w">Watch level (cm)</label><input id="w" type="number" value="300"></p>
+<p><label for="a">Warning level (cm)</label><input id="a" type="number" value="400"></p>
+<p><label for="d">Danger level (cm)</label><input id="d" type="number" value="460"></p>
+<p><button id="run">Run simulation</button><button id="reset" style="background:#777">Clear</button></p>
+</div>
+
+<div class="card">
+<h3>Simulated alert log</h3>
+<div id="log"><p>No simulation run yet.</p></div>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+
+function level(v, w, a, d){
+  if (v >= d) return 'danger';
+  if (v >= a) return 'warning';
+  if (v >= w) return 'watch';
+  return 'normal';
+}
+const text = {
+  watch: 'Watch: water level is rising. Check on low-lying areas (simulated message).',
+  warning: 'Warning: water level is high. Avoid low roads and drains (simulated message).',
+  danger: 'Danger: water level is very high. Move to higher ground if officials say so (simulated message).'
+};
+
+function run(){
+  const vals = $('levels').value.split(',').map(s => Number(s.trim())).filter(n => !isNaN(n));
+  const w = Number($('w').value), a = Number($('a').value), d = Number($('d').value);
+  if (!vals.length) { $('log').innerHTML = '<p>Enter some numbers first.</p>'; return; }
+  let prev = 'normal', html = '';
+  vals.forEach((v, h) => {
+    const lv = level(v, w, a, d);
+    if (lv !== prev && lv !== 'normal'){
+      html += `<div class="alert ${lv}"><strong>Hour ${h+1}, level ${v} cm</strong><br>${text[lv]}</div>`;
+    } else if (lv === 'normal' && prev !== 'normal'){
+      html += `<div class="alert"><strong>Hour ${h+1}, level ${v} cm</strong><br>Level back to normal (simulated message).</div>`;
+    }
+    prev = lv;
+  });
+  $('log').innerHTML = html || '<p>No alert levels reached in this run.</p>';
+}
+$('run').onclick = run;
+$('reset').onclick = () => { $('log').innerHTML = '<p>Cleared.</p>'; };
+run();
+</script>
+</body>
+</html>
